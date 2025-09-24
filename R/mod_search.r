@@ -9,8 +9,6 @@ mod_search_ui <- function(id) {
         "Search by vernacular or scientific name here:",
         placeholder = "(min. 2 characters for suggestions)"
       ),
-      # create the input ONCE; we'll update it from server
-      # UI: make selection explicitly empty at init
       radioButtons(
         ns("pick"),
         label = NULL,
@@ -78,7 +76,7 @@ mod_search_server <- function(id) {
                          selected = sel)
     }, ignoreInit = TRUE)
     
-    # 4) Optional status message (e.g., "No suggestions")
+    # 4) status message
     output$status <- renderUI({
       df <- suggestions()
       if (!nzchar(q_debounced())) {
