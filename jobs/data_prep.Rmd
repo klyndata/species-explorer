@@ -1,0 +1,52 @@
+---
+title: "data_prep"
+output: html_document
+---
+```{r data_prep}
+library(dplyr)
+library(DBI)
+library(duckdb)
+# Path to your tar file
+# I deleted the tar file due to size restrictions on files in Posit.
+datapath <- paste0(getwd(), "/../data/")
+#tarfile <- paste0(datapath, "biodiversity-data.tar")
+#untar(tarfile, exdir = "../data")
+multimedia <- data.table::fread(paste0(datapath, 'multimedia.csv')) %>%
+  select(CoreId, accessURI) %>% distinct()
+occurence <- data.table::fread(paste0(datapath, 'occurence.csv')) %>%
+  dplyr::select(
+    id,
+    scientificName,
+    vernacularName,
+    individualCount,
+    longitudeDecimal,
+    latitudeDecimal,
+    coordinateUncertaintyInMeters,
+    continent,
+    country,
+    stateProvince,
+    eventDate
+  ) %>% inner_join(multimedia, by = c("id" = "CoreId")) %>% distinct() %>% slice_head(n = 5e+05)
+```
+
+```{r duckdb}
+db_file <- "../data/my_database.duckdb"
+
+con <- dbConnect(duckdb(dbdir = db_file, read_only = FALSE))
+
+#dbWriteTable(con, "multimedia", multimedia, overwrite = TRUE)
+dbWriteTable(con, "occurence", occurence, overwrite = TRUE)
+
+dbDisconnect(con, shutdown = TRUE)
+```
+
+```{r query}
+con <- dbConnect(duckdb(db_file, read_only = TRUE)) 
+
+occ_query <- dbSendQuery(con, "SELECT * FROM occurence LIMIT 100")
+#mm_query <- dbSendQuery(con, "SELECT * FROM multimedia LIMIT 100")
+occ_data <- dbFetch(occ_query)
+#mm_data <- dbFetch(mm_query)
+
+dbDisconnect(con, shutdown = TRUE)
+```
