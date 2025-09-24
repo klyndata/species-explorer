@@ -1,6 +1,8 @@
-# demo_appsilon · 🌿 Shiny + 🦆 DuckDB + 🗺️ Leaflet
+# appsilon_demo · 🌿 Shiny + 🦆 DuckDB + 🗺️ Leaflet
 
 An R Shiny app that uses **DuckDB** for fast, local queries and shows results on an interactive **Leaflet** map with rich popups.
+
+Link To Live App: http://jakeklyn.shinyapps.io/appsilon_demo
 
 > **For future developers:** how the app is structured, how to run it locally, how data flows, how to test, and how to deploy.
 
