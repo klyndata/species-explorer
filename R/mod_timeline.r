@@ -50,16 +50,44 @@ mod_timeline_server <- function(id, occurrences, selected_taxon){
           validate(need(FALSE, "Select a species"))
         }
         
+        agg <- dplyr::arrange(agg, eventDate)
+        
         plotly::plot_ly(
           agg,
           x = ~eventDate, y = ~n,
           type = "scatter", mode = "lines+markers",
-          fill = "tozeroy"
+          fill = "tozeroy",
+          marker = list(size = 6),
+          line   = list(width = 2),
+          hovertemplate = paste(
+            "Date: %{x|%Y-%m-%d}<br>",
+            "Count: %{y:,}",
+            "<extra></extra>"
+          )
         ) |>
           plotly::layout(
-            xaxis = list(title = "Year"),
-            yaxis = list(title = "Events Count"),
-            margin = list(l = 50, r = 10, t = 10, b = 40)
+            template = "plotly_white",
+            hovermode = "x unified",
+            margin = list(l = 60, r = 20, t = 10, b = 50),
+            xaxis = list(
+              title = "Year",
+              tickformat = "%Y",
+              showgrid = FALSE,
+              zeroline = FALSE,
+              showspikes = TRUE,
+              spikemode = "across",
+              spikesnap = "cursor",
+              spikethickness = 1
+            ),
+            yaxis = list(
+              title = "Events Count",
+              tickformat = ",d",
+              rangemode = "tozero",
+              zeroline = TRUE,
+              showgrid = TRUE,
+              gridcolor = "rgba(0,0,0,0.08)"
+            ),
+            showlegend = FALSE
           )
       },
       error = function(e) {
