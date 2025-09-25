@@ -9,7 +9,7 @@ make_patterns <- function(term) {
 }
 
 # -----------------------------------------------------------------------------
-get_suggestions <- function(text_typed, filters) {
+get_suggestions <- function(text_typed) {
   db_file <- "data/my_database.duckdb"
   con <- dbConnect(duckdb(db_file, read_only = TRUE))
   
@@ -44,7 +44,7 @@ get_suggestions <- function(text_typed, filters) {
 }
 
 # -----------------------------------------------------------------------------
-get_data <- function(sn, filters) {
+get_data <- function(sn) {
   db_file <- "data/my_database.duckdb"
   con <- dbConnect(duckdb(db_file, read_only = TRUE))
   
