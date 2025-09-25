@@ -1,4 +1,3 @@
-#rm(list = ls())
 # app.R
 library(shiny)
 library(bslib)
@@ -86,23 +85,25 @@ ui <- bslib::page_fluid(
       width = 420,
       open = "always",
       class = "app-sidebar",
-      mod_search_ui("search")
+      
+      bslib::card(
+        class = "shadow-sm mb-3",
+        bslib::card_header("Search"),
+        mod_search_ui("search")
+      )
     ),
     
     # main content
     div(
       tags$style(
-        HTML(
-          "
-  .main-grid { grid-template-columns: 1fr !important; gap: 16px; }
-"
-        )
+        HTML("
+          .main-grid { grid-template-columns: 1fr !important; gap: 16px; }
+        ")
       ),
       class = "main-grid",
       bslib::card(
         class = "map-card p-0 shadow-sm",
         bslib::card_header("Observation map"),
-        # keep header minimal so your map gets space
         bslib::card_body_fill(mod_map_ui("map"))
       ),
       bslib::card(
@@ -125,9 +126,7 @@ server <- function(input, output, session) {
   
   # 2) Map & timeline consume the same occurrence reactive
   mod_map_server("map", occurrences = data, selected_taxon = selected_taxon)
-  mod_timeline_server("timeline",
-                      occurrences = data,
-                      selected_taxon = selected_taxon)
+  mod_timeline_server("timeline", occurrences = data, selected_taxon = selected_taxon)
   
   observeEvent(input$info_circle, {
     showModal(
@@ -136,14 +135,10 @@ server <- function(input, output, session) {
         easyClose = TRUE,
         footer = modalButton("Close"),
         tagList(
-          p("Explore observations with map and a yearly timeline."),
+          p("Explore observations with a map and a yearly timeline."),
           tags$ul(
-            tags$li(
-              "Data source: Duckdb file (the file consists of 500k records, due to shinyapp.io's limited bundle size)"
-            ),
-            tags$li(
-              "However, this app can handle over 30gb of data, if hosted on better infracture."
-            ),
+            tags$li("Data source: DuckDB file (limited to ~500k records on shinyapps.io due to bundle size)."),
+            tags$li("On stronger infrastructure, the same code can handle 30+ GB of data."),
             tags$li("Click points on the map to inspect records.")
           )
         )

@@ -6,7 +6,7 @@ mod_search_ui <- function(id) {
       class = "card p-3",
       textInput(
         ns("q"),
-        "Search by vernacular or scientific name here:",
+        "Type vernacular or scientific name below",
         placeholder = "(min. 2 characters for suggestions)"
       ),
       radioButtons(
