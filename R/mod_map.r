@@ -61,6 +61,22 @@ mod_map_server <- function(id, occurrences, selected_taxon) {
       )
     }
     
+    # ---------------- Jitter points -----------------
+    jitter_coords <- function(lon, lat, eps = 0.0008) {
+      key <- paste(round(lon, 5), round(lat, 5))
+      dup_idx <- ave(seq_along(key), key, FUN = function(i) if (length(i) > 1) i else 0)
+      jlon <- lon; jlat <- lat
+      dup_groups <- split(which(dup_idx != 0), key[dup_idx != 0])
+      for (g in dup_groups) {
+        k <- seq_along(g)
+        ang <- (k * 2 * pi / (length(g) + 1))
+        jlon[g] <- lon[g] + cos(ang) * eps
+        jlat[g] <- lat[g] + sin(ang) * eps
+      }
+      list(lon = jlon, lat = jlat)
+    }
+    
+    
     # ---------------- Plot markers -----------------
     observe({
       df <- df_react()
@@ -107,13 +123,17 @@ mod_map_server <- function(id, occurrences, selected_taxon) {
         vern = vern,
         sci  = sci,
         date = dte,
-        sp   = sp,
+        sp   = ifelse(sp=="", "NA", sp),
         unc  = unc,
         continent = continent,
         country = country,
         accessURI = accessURI,
         stringsAsFactors = FALSE
       )
+      
+      jit <- jitter_coords(df_plot$lon, df_plot$lat, eps = 0.0006)
+      df_plot$lon_j <- jit$lon
+      df_plot$lat_j <- jit$lat
       
       vernSafe <- htmltools::htmlEscape(df_plot$vern)
       sciSafe  <- htmltools::htmlEscape(df_plot$sci)
@@ -150,8 +170,8 @@ mod_map_server <- function(id, occurrences, selected_taxon) {
         clearMarkers() %>%
         clearMarkerClusters() %>%
         addCircleMarkers(
-          lng = ~lon, lat = ~lat, radius = 4,
-          stroke = FALSE, fillOpacity = 0.6,
+          lng = ~lon_j, lat = ~lat_j, radius = 6,
+          stroke = T, fillOpacity = 0.6, weight = 1,
           # IMPORTANT: treat popup as HTML
           popup = lapply(df_plot$popup, htmltools::HTML),
           popupOptions = popupOptions(maxWidth = 280),
