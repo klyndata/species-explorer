@@ -114,15 +114,13 @@ ui <- bslib::page_fluid(
   )
 )
 
-
 server <- function(input, output, session) {
   # 1) Selected species (taxon) from search module
   selected_taxon <- mod_search_server("search")
   
   data <- reactive({
-    #f <- filt()
     sn <- selected_taxon()$scientificName
-    get_data(sn = sn, filters = f)
+    get_data(sn = sn)
   })
   
   # 2) Map & timeline consume the same occurrence reactive
