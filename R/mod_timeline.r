@@ -72,6 +72,7 @@ mod_timeline_server <- function(id, occurrences, selected_taxon){
             xaxis = list(
               title = "Year",
               tickformat = "%Y",
+              dtick = 1,
               showgrid = FALSE,
               zeroline = FALSE,
               showspikes = TRUE,
