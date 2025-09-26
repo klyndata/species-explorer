@@ -76,14 +76,19 @@ mod_search_server <- function(id) {
     
     # 4) status message
     output$status <- renderUI({
-      if (nrow(suggestions()) == 0) {
+      if (nrow(suggestions()) == 0 & input$q == "") {
         # show GIF when get_selected() errorsw
         tags$div(
           class = "text-center",
           style = "margin-top:0; padding-top:0;",
-          # remove top spacing
           tags$img(src = "https://media1.giphy.com/media/v1.Y2lkPTc5MGI3NjExNWV0Z3FnN2xzbHY1c2E4ZDVqcDlkZmRzYjRseTVzam84OXV6cjJ2ayZlcD12MV9pbnRlcm5hbF9naWZfYnlfaWQmY3Q9Zw/xdH0MjQ83lGFVv7gjR/giphy.gif", style = "max-width:200px; border-radius:12px; margin-top:0; display:inline-block;"),
           tags$p("...for you to search and select a species")
+        )
+      } else if (nrow(suggestions()) == 0 & input$q != "") {
+        tags$div(
+          class = "text",
+          style = "margin-top:0; padding-top:0; color: red;",
+          tags$p("No species found. Please try another species.")
         )
       } else {
         df <- suggestions()
