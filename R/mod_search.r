@@ -1,23 +1,21 @@
 # R/mod_search.R
 mod_search_ui <- function(id) {
   ns <- NS(id)
-  tagList(
-    div(
-      class = "card p-3",
-      textInput(
-        ns("q"),
-        "Type vernacular or scientific name below",
-        placeholder = "(min. 2 characters for suggestions)"
-      ),
-      radioButtons(
-        ns("pick"),
-        label = NULL,
-        choices  = setNames(character(0), character(0)),
-        selected = character(0)
-      ),
-      uiOutput(ns("status")) %>% shinycssloaders::withSpinner()
-    )
-  )
+  tagList(div(
+    class = "card p-3",
+    textInput(
+      ns("q"),
+      "Type vernacular or scientific name below:",
+      placeholder = "(min. 2 characters for suggestions)"
+    ),
+    radioButtons(
+      ns("pick"),
+      label = NULL,
+      choices  = setNames(character(0), character(0)),
+      selected = character(0)
+    ),
+    uiOutput(ns("status"))
+  ))
 }
 
 mod_search_server <- function(id) {
@@ -78,13 +76,24 @@ mod_search_server <- function(id) {
     
     # 4) status message
     output$status <- renderUI({
-      df <- suggestions()
-      if (!nzchar(q_debounced())) {
-        HTML("")
-      } else if (nrow(df) == 0) {
-        HTML("<em>No suggestions found. Try a different term.</em>")
+      if (nrow(suggestions()) == 0) {
+        # show GIF when get_selected() errorsw
+        tags$div(
+          class = "text-center",
+          style = "margin-top:0; padding-top:0;",
+          # remove top spacing
+          tags$img(src = "https://media1.giphy.com/media/v1.Y2lkPTc5MGI3NjExNWV0Z3FnN2xzbHY1c2E4ZDVqcDlkZmRzYjRseTVzam84OXV6cjJ2ayZlcD12MV9pbnRlcm5hbF9naWZfYnlfaWQmY3Q9Zw/xdH0MjQ83lGFVv7gjR/giphy.gif", style = "max-width:200px; border-radius:12px; margin-top:0; display:inline-block;"),
+          tags$p("...for you to search and select a species")
+        )
       } else {
-        NULL
+        df <- suggestions()
+        if (!nzchar(q_debounced())) {
+          HTML("")
+        } else if (nrow(df) == 0) {
+          HTML("<em>No suggestions found. Try a different term.</em>")
+        } else {
+          NULL
+        }
       }
     })
     
