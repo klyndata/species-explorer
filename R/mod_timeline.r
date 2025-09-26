@@ -2,8 +2,8 @@
 mod_timeline_ui <- function(id) {
   ns <- NS(id)
   tagList(
-    uiOutput(ns("gif_ui"), height = 200),
-    plotly::plotlyOutput(ns("tl"), height = 200) %>% shinycssloaders::withSpinner()
+    uiOutput(ns("text_ui"), height = 100),
+    plotly::plotlyOutput(ns("tl"), height = 150)
   )
 }
 
@@ -25,23 +25,13 @@ mod_timeline_server <- function(id, occurrences, selected_taxon) {
       occurrences()
     })
     
-    output$gif_ui <- renderUI({
+    output$text_ui <- renderUI({
       res <- tryCatch(
         get_selected(),
         error = function(e)
           NULL   # return NULL on error
       )
-      
-      if (is.null(res)) {
-        # show GIF when get_selected() errors
-        tags$div(
-          class = "text-center",
-          style = "margin-top:0; padding-top:0;",
-          # remove top spacing
-          tags$img(src = "https://media1.giphy.com/media/v1.Y2lkPTc5MGI3NjExNWV0Z3FnN2xzbHY1c2E4ZDVqcDlkZmRzYjRseTVzam84OXV6cjJ2ayZlcD12MV9pbnRlcm5hbF9naWZfYnlfaWQmY3Q9Zw/xdH0MjQ83lGFVv7gjR/giphy.gif", style = "max-width:200px; border-radius:12px; margin-top:0; display:inline-block;"),
-          tags$p("...for you to search and select a species")
-        )
-      } else {
+      if (!is.null(res)) {
         tags$p(paste0(
           "Event Count for '",
           ifelse(
@@ -51,6 +41,8 @@ mod_timeline_server <- function(id, occurrences, selected_taxon) {
           ),
           "' by Year"
         ), style = "color: #888888; margin: 0;")
+      } else {
+        tags$p("Please select a species to display timeline.", style = "color: #888888; margin: 0;")
       }
     })
     
@@ -105,7 +97,7 @@ mod_timeline_server <- function(id, occurrences, selected_taxon) {
             spikethickness = 1
           ),
           yaxis = list(
-            title = "Events Count",
+            title = "Event Count",
             tickformat = ",d",
             rangemode = "tozero",
             zeroline = TRUE,
