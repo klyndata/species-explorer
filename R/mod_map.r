@@ -87,7 +87,7 @@ mod_map_server <- function(id, occurrences, selected_taxon) {
           clearMarkers() %>%
           clearMarkerClusters()
         output$map_message <- renderUI({
-          div(class = "text-muted fst-italic", "Please select a species")
+          div(class = "text-muted fst-italic", "Dots on map have been removed. Select another species for dots to reappear.")
         })
         return(invisible())
       }
