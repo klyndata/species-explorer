@@ -82,7 +82,7 @@ ui <- bslib::page_fluid(
   # Sidebar + Main
   bslib::layout_sidebar(
     sidebar = bslib::sidebar(
-      width = 420,
+      width = 425,
       open = "always",
       class = "app-sidebar",
       
@@ -96,9 +96,11 @@ ui <- bslib::page_fluid(
     # main content
     div(
       tags$style(
-        HTML("
+        HTML(
+          "
           .main-grid { grid-template-columns: 1fr !important; gap: 16px; }
-        ")
+        "
+        )
       ),
       class = "main-grid",
       bslib::card(
@@ -126,7 +128,9 @@ server <- function(input, output, session) {
   
   # 2) Map & timeline consume the same occurrence reactive
   mod_map_server("map", occurrences = data, selected_taxon = selected_taxon)
-  mod_timeline_server("timeline", occurrences = data, selected_taxon = selected_taxon)
+  mod_timeline_server("timeline",
+                      occurrences = data,
+                      selected_taxon = selected_taxon)
   
   observeEvent(input$info_circle, {
     showModal(
@@ -137,8 +141,12 @@ server <- function(input, output, session) {
         tagList(
           p("Explore observations with a map and a yearly timeline."),
           tags$ul(
-            tags$li("Data source: DuckDB file (limited to ~500k records on shinyapps.io due to bundle size)."),
-            tags$li("On stronger infrastructure, the same code can handle 30+ GB of data."),
+            tags$li(
+              "Data source: DuckDB file (limited to ~500k records on shinyapps.io due to bundle size)."
+            ),
+            tags$li(
+              "On stronger infrastructure, the same code can handle 30+ GB of data."
+            ),
             tags$li("Click points on the map to inspect records.")
           )
         )
