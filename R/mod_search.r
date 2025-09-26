@@ -84,7 +84,7 @@ mod_search_server <- function(id) {
           tags$img(src = "https://media1.giphy.com/media/v1.Y2lkPTc5MGI3NjExNWV0Z3FnN2xzbHY1c2E4ZDVqcDlkZmRzYjRseTVzam84OXV6cjJ2ayZlcD12MV9pbnRlcm5hbF9naWZfYnlfaWQmY3Q9Zw/xdH0MjQ83lGFVv7gjR/giphy.gif", style = "max-width:200px; border-radius:12px; margin-top:0; display:inline-block;"),
           tags$p("...for you to search and select a species")
         )
-      } else if (nrow(suggestions()) == 0 & input$q != "") {
+      } else if (nrow(suggestions()) == 0 & input$q != "" & length(input$q) > 1) {
         tags$div(
           class = "text",
           style = "margin-top:0; padding-top:0; color: red;",
