@@ -1,118 +1,87 @@
-# appsilon_demo · 🌿 Shiny + 🦆 DuckDB + 🗺️ Leaflet
+# Species Explorer · 🌿 Shiny + 🦆 DuckDB + 🗺️ Leaflet
 
-An R Shiny app that uses **DuckDB** for fast, local queries and shows results on an interactive **Leaflet** map with rich popups.
+An R Shiny app for exploring GBIF wildlife observations: search any of 17,102 species, see where it has been recorded on an interactive map, and see when it is recorded, by year and by month, compared with every species in the dataset.
 
-Link To Live App: http://jakeklyn.shinyapps.io/appsilon_demo
-
-> **For future developers:** how the app is structured, how to run it locally, how data flows, how to test, and how to deploy.
+Live app: http://jakeklyn.shinyapps.io/species-explorer
 
 ---
 
-## 🚀 Quick Start
+## 🚀 Quick start
 
 ```r
-# 1) Install deps (prefer `renv::restore()` if renv is present)
 install.packages(c(
-  "shiny","bslib","leaflet","htmltools","shinycssloaders",
-  "DBI","duckdb","dplyr","tidyr","stringr"
+  "shiny", "bslib", "leaflet", "plotly", "htmltools", "htmlwidgets",
+  "DBI", "duckdb", "memoise", "cachem", "shinycssloaders", "testthat", "withr"
 ))
 
-# 2) Run the app from the project root
 shiny::runApp(".")
 ```
 
-> **Data requirement:** place a DuckDB file at `data/my_database.duckdb` with a table named `occurence` (note spelling).
+The app opens on an example species (Common Buzzard), so there is something to look at straight away.
+
+**Data:** `data/my_database.duckdb` with a table named `occurence` (note the spelling), one row per photo. Set `SPECIES_DB_PATH` to use a different file.
 
 ---
 
-## ✨ Highlights
-
-### 🎨 UI
-- Built with **`bslib`** for a clean, responsive interface and easy theming.
-
-### ⚡ Performance
-- Queries run against a local **DuckDB** file for speed.
-- The deployed app ships with ~**500k rows** to respect shinyapps.io bundle limits.
-- The codebase scales to **tens of GB** on stronger infrastructure (your own server, external storage, or DuckDB extensions).
-
-### 🧩 JavaScript
-- Custom popup logic provides richer point details, including a **photo link** (and image embed where allowed).
-
----
-
-## 🧭 Project Structure (suggested)
+## 🧭 Project structure
 
 ```
 .
-├─ app.R                         # or server.R/ui.R
-├─ R/
-│  ├─ mod_map.R                  # Leaflet map module (popups w/ images)
-│  ├─ mod_timeline.R             # Plotly timeline chart
-│  ├─ util_functions.R             # contains functions for the app
-│  └─ mod_search.R               # Search/suggestions module
-├─ data/
-│  └─ my_database.duckdb         # DuckDB with table `occurence`
-├─ jobs/                          # static assets (css/js/images)
-│  ├─ data_prep.Rmd             # Creates the duckdb file, if needed
-├─ test/                          # static assets (css/js/images)
-│  ├─ testthat                  # Contains a script with all the unit tests
-└─ README.md
+├─ app.R                 # layout, species banner, wiring between modules
+├─ R/                    # sourced automatically by Shiny
+│  ├─ db.R               # DuckDB connection, queries, caching, dataset baselines
+│  ├─ utils.R            # pure helpers: popups, images, bounds, summaries, sparkline
+│  ├─ mod_search.R       # search box, suggestions, quick picks
+│  ├─ mod_map.R          # Leaflet map with clustered markers
+│  └─ mod_timeline.R     # charts by year and by month, with written insights
+├─ www/styles.css        # all styling
+├─ data/                 # the DuckDB file
+├─ jobs/data_prep.Rmd    # builds the DuckDB file
+└─ tests/testthat/       # unit tests for queries and helpers
+```
+
+Run the tests:
+
+```r
+testthat::test_dir("tests/testthat")
 ```
 
 ---
 
-## 🧪 Tips & Gotchas
+## 📊 Data visualization design
 
-- **Case-insensitive search:** when building `LIKE` patterns, use `UPPER()` and precompute patterns like `"%TERM%"`, `"%TERM"`, and `"TERM%"`.
-- **Popups with images:** ensure popup content is rendered as real HTML (`htmltools::HTML`) and consider adding `referrerpolicy="no-referrer"` to `<img>` tags if hosts block hotlinking.
-- **Bundle size (shinyapps.io):** keep the DuckDB file small for deployment; host larger data elsewhere or on a beefier server.
+The charts follow established data-visualization principles:
+
+- **Context for every number (Stephen Few).** Each headline figure has a comparison next to it: the species' rank among all 17,102 species, photos per record, and how concentrated its records are in one country.
+- **Honest comparisons (Alberto Cairo).** Most records come from 2014–15, from the Netherlands, and from spring and summer. Raw counts would mostly show when and where people were recording. Each chart therefore plots the species' *share* of its records next to a grey baseline for all species, and a sentence above each chart says what the comparison shows. The map caption notes that dots show where people reported the species, not its full range.
+- **Data-ink (Edward Tufte).** Plain numbers instead of decorative icon tiles, a word-sized sparkline next to the record count, recessive gridlines, a direct label on the peak bar only, and one hue for map clusters (size and the printed count carry the quantity).
+- **No dual axes.** Both series in a chart share one percentage axis.
+
+---
+
+## ⚡ Performance
+
+- One read-only DuckDB connection for the life of the app.
+- Query results are cached in memory (`memoise` + `cachem`).
+- Species data is collapsed to one row per observation in SQL, not per photo.
+- Dataset-wide baselines are computed once at startup.
+- The deployed app ships with ~500k rows to fit shinyapps.io bundle limits; the same code scales to tens of GB on stronger infrastructure.
 
 ---
 
 ## 📦 Deployment (shinyapps.io)
 
-Add a `.rsconnectignore` next to `app.R` to keep uploads lean:
-
-```gitignore
-# .rsconnectignore
-.git/
-*.Rproj
-.Rproj.user/
-.Rhistory
-.RData
-
-# heavy/local-only assets
-data-raw/
-*.csv
-*.tsv
-*.parquet
-*.feather
-*.duckdb
-
-# optional
-tests/
-docs/
-node_modules/
-dist/
-```
-
-Then:
-
 ```r
 install.packages("rsconnect")
-options(rsconnect.http.timeout = 600)  # optional: longer upload window
 rsconnect::deployApp()
 ```
 
----
-
-## 🛠️ Tech Stack
-
-- **R Shiny** (web app)
-- **DuckDB** (fast local SQL)
-- **Leaflet** (interactive maps)
-- **bslib** (theme & layout)
-- **htmltools**, **shinycssloaders**, **dplyr/tidyr/stringr** (glue + UX)
+Keep the `.duckdb` file in the bundle, since the app reads it at startup. Exclude `.git/`, `.Rproj.user/` and `tests/` with a `.rsconnectignore` if you like.
 
 ---
 
+## 🧪 Notes
+
+- **Basemap:** CARTO's free basemaps now require an API key, so the map uses Esri's keyless light gray canvas.
+- **Photos:** observation.org images load directly. If a host blocks hotlinking, the image falls back to the `images.weserv.nl` proxy.
+- **Search:** `ILIKE` with `%` and `_` escaped, so typed characters match literally. Prefix matches rank first, then the most-recorded species.
