@@ -160,6 +160,7 @@ body { background: var(--sx-bg); color: var(--sx-ink); }
 .panel-card .card-header > .fa, .panel-card .card-header > svg { color: var(--sx-teal); }
 .chart-insight { font-size: .9rem; color: #1e293b; margin: 0 0 4px; line-height: 1.45; min-height: 2.9em; }
 .chart-note { font-size: .8rem; color: var(--sx-muted); background: #fbfcfc; border-top: 1px solid var(--sx-line); }
+.chart-source { font-size: .75rem; color: var(--sx-muted); margin: 2px 0 0; }
 .source-note { font-size: .78rem; color: var(--sx-muted); margin: 0 4px; max-width: 900px; }
 .card-hint { margin-left: auto; font-weight: 400; font-size: .8rem; color: var(--sx-muted); }
 .bslib-grid { gap: 16px !important; margin-bottom: 0; }

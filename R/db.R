@@ -137,7 +137,9 @@ get_context <- function(con) {
   top_country <- DBI::dbGetQuery(
     con, paste("SELECT country, count(*) AS n FROM (", per_obs, ") GROUP BY 1 ORDER BY n DESC LIMIT 1")
   )
+  last_date <- DBI::dbGetQuery(con, "SELECT max(eventDate) AS d FROM occurence")$d
   list(
+    last_date   = last_date,
     rank        = stats::setNames(seq_len(nrow(ranks)), ranks$scientificName),
     n_species   = nrow(ranks),
     year_share  = stats::setNames(years$n / sum(years$n), years$year),

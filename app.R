@@ -124,8 +124,8 @@ ui <- page_fluid(
       )
     ),
     p(class = "source-note",
-      "Source: GBIF occurrence records (mostly observation.org), one row per observation. ",
-      "Grey dotted lines show the same share for all species combined, so you can tell a real pattern from when people happened to be recording.")
+      "Counts are observations (one per record, however many photos). ",
+      "Grey lines show the same share for all species combined, so you can tell a real pattern from when people happened to be recording.")
   )
 )
 
@@ -227,7 +227,7 @@ server <- function(input, output, session) {
         tags$li("Search by common or scientific name, or pick a suggested species."),
         tags$li("Click a map cluster to zoom in, and a dot to see the record and its photo."),
         tags$li("“When to look” shows which months the species is most often recorded."),
-        tags$li("The grey dotted line in each chart is the baseline for all species: where the bars rise above it, the species really is recorded more at that time."),
+        tags$li("The grey line in each chart is the baseline for all species: where the bars rise above it, the species really is recorded more at that time."),
         tags$li(sprintf(
           "Data: %s GBIF records in a local DuckDB file (trimmed to fit shinyapps.io; the same code scales to tens of GB).",
           fmt_num(dataset$n_obs)
