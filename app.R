@@ -41,7 +41,8 @@ ui <- page_fluid(
   class = "app-page",
   tags$head(
     tags$link(rel = "stylesheet", type = "text/css", href = "styles.css"),
-    tags$title("Species Explorer")
+    tags$title("Species Explorer"),
+    visit_beacon("species-explorer")
   ),
 
   # ---------------------------------------------------------------- header --
