@@ -6,6 +6,7 @@
 #   R/mod_search.R   search box, suggestions, quick picks
 #   R/mod_map.R      Leaflet map
 #   R/mod_timeline.R yearly and monthly charts
+#   R/more_work.R    links to the rest of the portfolio
 # Styles live in www/styles.css.
 
 library(shiny)
@@ -77,7 +78,7 @@ ui <- page_fluid(
       class = "app-sidebar",
       div(class = "section-label", "Find a species"),
       mod_search_ui("search"),
-      div(class = "sidebar-foot", "by Jake Klyn")
+      div(class = "sidebar-foot", "by Jake Klyn \u00b7 ", tags$a(href = portfolio_urls$portfolio, "More work"))
     ),
 
     # ---------------------------------------------------------- species hero --
@@ -125,7 +126,8 @@ ui <- page_fluid(
     ),
     p(class = "source-note",
       "Counts are observations (one per record, however many photos). ",
-      "Grey lines show the same share for all species combined, so you can tell a real pattern from when people happened to be recording.")
+      "Grey lines show the same share for all species combined, so you can tell a real pattern from when people happened to be recording."),
+    more_work("species")
   )
 )
 

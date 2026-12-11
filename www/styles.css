@@ -58,6 +58,7 @@ body { background: var(--sx-bg); color: var(--sx-ink); }
 }
 .bslib-sidebar-resize-handle { display: none !important; }
 .sidebar-foot { margin-top: 14px; font-size: .78rem; color: var(--sx-muted); }
+.sidebar-foot a { color: inherit; }
 
 /* ----------------------------------------------------------- search --- */
 .search-box { position: relative; }
@@ -219,3 +220,8 @@ body { background: var(--sx-bg); color: var(--sx-ink); }
   .stats-row { grid-template-columns: 1fr; gap: 12px; }
   .stat { padding: 0; border-left: 0; }
 }
+
+/* Link to the rest of the portfolio, same line as in the other apps */
+.more-work { margin: 18px 0 8px; padding-top: 10px; border-top: 1px solid rgba(15, 23, 42, .08); font-size: .8rem; color: var(--sx-muted); }
+.more-work a { color: inherit; }
+.more-work a:hover { color: #0f766e; }
