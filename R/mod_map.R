@@ -46,7 +46,6 @@ mod_map_server <- function(id, occurrences) {
       if (is.null(df) || !nrow(df)) return(NULL)
       df <- df[is.finite(df$longitudeDecimal) & is.finite(df$latitudeDecimal), , drop = FALSE]
       if (!nrow(df)) return(NULL)
-      df$popup <- build_popups(df)
       df
     })
 
@@ -60,6 +59,7 @@ mod_map_server <- function(id, occurrences) {
     observeEvent(plot_data(), ignoreNULL = FALSE, {
       df <- plot_data()
       proxy <- leafletProxy("map", session = session) |>
+        clearPopups() |>
         clearMarkers() |>
         clearMarkerClusters()
       if (is.null(df)) return()
@@ -68,11 +68,9 @@ mod_map_server <- function(id, occurrences) {
       proxy |>
         addCircleMarkers(
           data = df,
-          lng = ~longitudeDecimal, lat = ~latitudeDecimal,
+          lng = ~longitudeDecimal, lat = ~latitudeDecimal, layerId = ~as.character(id),
           radius = 7, stroke = TRUE, color = "#ffffff", weight = 1.5,
           fillColor = "#0b7a75", fillOpacity = 0.85,
-          popup = ~popup,
-          popupOptions = popupOptions(maxWidth = 300, minWidth = 240, className = "sx-popup"),
           clusterOptions = markerClusterOptions(
             iconCreateFunction = CLUSTER_ICON_JS,
             showCoverageOnHover = FALSE,
@@ -81,6 +79,21 @@ mod_map_server <- function(id, occurrences) {
           )
         ) |>
         flyToBounds(b$lng1, b$lat1, b$lng2, b$lat2, options = list(duration = 0.8, maxZoom = 12))
+    })
+
+    # Build a popup only when its dot is clicked. Sending all of them up front
+    # added about 2 MB to the first load of a common species.
+    observeEvent(input$map_marker_click, {
+      click <- input$map_marker_click
+      df <- plot_data()
+      row <- df[as.character(df$id) %in% click$id, , drop = FALSE]
+      if (is.null(row) || !nrow(row)) return()
+      leafletProxy("map", session = session) |>
+        clearPopups() |>
+        addPopups(
+          lng = click$lng, lat = click$lat, popup = build_popups(row[1, , drop = FALSE]),
+          options = popupOptions(maxWidth = 300, minWidth = 240, className = "sx-popup")
+        )
     })
   })
 }

@@ -31,30 +31,31 @@ is_img_url <- function(x) {
 
 upgrade_to_https <- function(u) sub("^http://", "https://", u, ignore.case = TRUE)
 
-# Image proxy used as a fallback if the photo host blocks hotlinking.
+# Resized, cached copy of a photo. The photo host is slow (about a second per
+# image), while this one answers in about 0.2 s once a photo has been seen.
 proxy_img <- function(u, width = 480) {
   u2 <- sub("^https?://", "", u, ignore.case = TRUE)
   paste0(
-    "https://images.weserv.nl/?w=", width, "&url=",
+    "https://images.weserv.nl/?w=", width, "&we&output=webp&url=",
     vapply(u2, utils::URLencode, character(1), reserved = TRUE, USE.NAMES = FALSE)
   )
 }
 
-# <img> tags that fall back to the proxy, then hide, if loading fails.
+# <img> tags that load the fast copy, fall back to the original, then hide.
 # Vectorised; returns "" where there is no usable image.
-img_html <- function(url, class = "popup-photo", alt = "Observation photo") {
+img_html <- function(url, class = "popup-photo", alt = "Observation photo", width = 480) {
   url <- upgrade_to_https(url)
   ok  <- is_img_url(url)
   out <- character(length(url))
   if (!any(ok)) return(out)
-  src   <- htmltools::htmlEscape(url[ok], attribute = TRUE)
-  proxy <- htmltools::htmlEscape(proxy_img(url[ok]), attribute = TRUE)
+  original <- htmltools::htmlEscape(url[ok], attribute = TRUE)
+  proxy    <- htmltools::htmlEscape(proxy_img(url[ok], width), attribute = TRUE)
   out[ok] <- sprintf(
     paste0(
-      '<img class="%s" src="%s" alt="%s" loading="lazy" referrerpolicy="no-referrer" ',
+      '<img class="%s" src="%s" alt="%s" referrerpolicy="no-referrer" ',
       "onerror=\"if(this.src!=='%s'){this.src='%s';}else{this.style.display='none';}\"/>"
     ),
-    class, src, htmltools::htmlEscape(alt, attribute = TRUE), proxy, proxy
+    class, proxy, htmltools::htmlEscape(alt, attribute = TRUE), original, original
   )
   out
 }

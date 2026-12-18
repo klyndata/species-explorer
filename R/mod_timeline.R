@@ -25,9 +25,21 @@ FEW_RECORDS    <- 20   # below this, don't describe a pattern at all
 ENOUGH_RECORDS <- 100  # below this, flag that differences may be chance
 MIN_MONTH_N    <- 10   # a month needs this many records to be called over-represented
 
+# Bars and lines only need plotly's "basic" build, about a third of the full one.
+# It goes in the page head (deferred, so it downloads alongside everything else):
+# Shiny doesn't wait for scripts from another site that arrive with an output,
+# so the first chart would be drawn before plotly exists.
+plotly_basic <- function() {
+  deps <- plotly::partial_bundle(plotly::plot_ly(type = "bar"), type = "basic", local = FALSE)$dependencies
+  dep <- Filter(function(d) grepl("^plotly-basic", d$name), deps)[[1]]
+  dep$script <- list(src = unlist(dep$script)[[1]], defer = NA)
+  dep
+}
+
 mod_timeline_years_ui <- function(id) {
   ns <- NS(id)
   tagList(
+    plotly_basic(),
     uiOutput(ns("years_insight")),
     plotly::plotlyOutput(ns("years"), height = 240),
     uiOutput(ns("years_source"))
@@ -212,7 +224,8 @@ share_chart <- function(agg, x, x_hover, dtick = NULL, categorical = FALSE) {
       hoverlabel = list(bgcolor = "#0f172a", bordercolor = "#0f172a",
                         font = list(color = "#fff", family = "Inter, sans-serif"))
     ) |>
-    plotly::config(displayModeBar = FALSE)
+    plotly::config(displayModeBar = FALSE) |>
+    plotly::partial_bundle(type = "basic", local = FALSE)
 }
 
 mod_timeline_server <- function(id, occurrences, context) {

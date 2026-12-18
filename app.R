@@ -14,6 +14,12 @@ library(bslib)
 library(leaflet)
 
 DEFAULT_SPECIES <- "Buteo buteo"
+HERO_WIDTH <- 960  # px, the photo card at 2x on most screens
+
+# Keep the compiled theme and fonts with the app, so a freshly woken server
+# doesn't download the fonts and rebuild the theme before showing the page.
+theme_cache <- sass::sass_file_cache("app_cache/sass")
+options(sass.cache = theme_cache)
 
 # One read-only connection for the life of the app.
 con <- db_connect()
@@ -22,12 +28,18 @@ queries <- make_queries(con)
 dataset <- get_dataset_stats(con)
 context <- get_context(con)   # dataset-wide baselines for comparison
 
+species_photos <- function(df) {
+  if (is.null(df)) return(character(0))
+  unique(df$photo[is_img_url(upgrade_to_https(df$photo))])
+}
+first_photo <- species_photos(queries$species(DEFAULT_SPECIES))[1]
+
 app_theme <- bs_theme(
   version = 5,
   primary = "#0b7a75",
   secondary = "#64748b",
-  base_font = font_google("Inter"),
-  heading_font = font_google("Fraunces", wght = c(500, 600, 700)),
+  base_font = font_google("Inter", cache = theme_cache),
+  heading_font = font_google("Fraunces", wght = c(500, 600, 700), cache = theme_cache),
   "border-radius" = "0.75rem"
 )
 
@@ -42,6 +54,11 @@ ui <- page_fluid(
   tags$head(
     tags$link(rel = "stylesheet", type = "text/css", href = "styles.css"),
     tags$title("Species Explorer"),
+    # Fetch the opening photo with the page, not after the app has connected.
+    if (!is.na(first_photo)) tags$link(
+      rel = "preload", as = "image", fetchpriority = "high", referrerpolicy = "no-referrer",
+      href = proxy_img(upgrade_to_https(first_photo), HERO_WIDTH)
+    ),
     visit_beacon("species-explorer")
   ),
 
@@ -193,18 +210,13 @@ server <- function(input, output, session) {
   })
 
   # --------------------------------------------------------- hero photo --
-  photos <- reactive({
-    df <- occurrences()
-    if (is.null(df)) return(character(0))
-    p <- unique(df$photo[is_img_url(upgrade_to_https(df$photo))])
-    p
-  })
+  photos <- reactive(species_photos(occurrences()))
+  other_photo <- function(n, current) if (n > 1) 1 + (current - 1 + sample.int(n - 1, 1)) %% n
   photo_i <- reactiveVal(1)
   observeEvent(photos(), photo_i(1))
-  observeEvent(input$next_photo, {
-    n <- length(photos())
-    if (n > 1) photo_i(sample(setdiff(seq_len(n), photo_i()), 1))
-  })
+  # Chosen ahead of time, so the browser can load it before the click.
+  next_i <- reactive(other_photo(length(photos()), photo_i()))
+  observeEvent(input$next_photo, if (!is.null(next_i())) photo_i(next_i()))
 
   output$hero_photo <- renderUI({
     p <- photos()
@@ -212,10 +224,16 @@ server <- function(input, output, session) {
       return(div(class = "hero-photo-empty", icon("image"), "No photo for this species"))
     }
     url <- p[min(photo_i(), length(p))]
-    tags$a(
-      href = upgrade_to_https(url), target = "_blank", rel = "noopener",
-      title = "Open full photo",
-      HTML(img_html(url, class = "hero-img", alt = "Species photo"))
+    tagList(
+      tags$a(
+        href = upgrade_to_https(url), target = "_blank", rel = "noopener",
+        title = "Open full photo",
+        HTML(img_html(url, class = "hero-img", alt = "Species photo", width = HERO_WIDTH))
+      ),
+      if (!is.null(next_i())) tags$img(
+        src = proxy_img(upgrade_to_https(p[next_i()]), HERO_WIDTH),
+        hidden = NA, alt = "", referrerpolicy = "no-referrer"
+      )
     )
   })
 

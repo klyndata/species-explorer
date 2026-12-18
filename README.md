@@ -35,6 +35,7 @@ The app opens on an example species (Common Buzzard), so there is something to l
 │  ├─ mod_map.R          # Leaflet map with clustered markers
 │  └─ mod_timeline.R     # charts by year and by month, with written insights
 ├─ www/styles.css        # all styling
+├─ app_cache/            # compiled theme and fonts (made by the app)
 ├─ data/                 # the DuckDB file
 ├─ jobs/data_prep.Rmd    # builds the DuckDB file
 └─ tests/testthat/       # unit tests for queries and helpers
@@ -65,6 +66,10 @@ The charts follow established data-visualization principles:
 - Query results are cached in memory (`memoise` + `cachem`).
 - Species data is collapsed to one row per observation in SQL, not per photo.
 - Dataset-wide baselines are computed once at startup.
+- The opening photo loads with the page, and the next "Another photo" is fetched ahead of the click.
+- Map popups are built when a dot is clicked, instead of sending thousands up front.
+- Charts use plotly's "basic" bundle, about a third of the full one.
+- The compiled theme and fonts ship in `app_cache/`, so a newly woken server doesn't rebuild them.
 - The deployed app ships with ~500k rows to fit shinyapps.io bundle limits; the same code scales to tens of GB on stronger infrastructure.
 
 ---
@@ -76,12 +81,12 @@ install.packages("rsconnect")
 rsconnect::deployApp()
 ```
 
-Keep the `.duckdb` file in the bundle, since the app reads it at startup. Exclude `.git/`, `.Rproj.user/` and `tests/` with a `.rsconnectignore` if you like.
+Keep the `.duckdb` file and `app_cache/` in the bundle, since the app reads them at startup. Exclude `.git/`, `.Rproj.user/` and `tests/` with a `.rsconnectignore` if you like.
 
 ---
 
 ## 🧪 Notes
 
 - **Basemap:** CARTO's free basemaps now require an API key, so the map uses Esri's keyless light gray canvas.
-- **Photos:** observation.org images load directly. If a host blocks hotlinking, the image falls back to the `images.weserv.nl` proxy.
+- **Photos:** resized, cached copies come from the `images.weserv.nl` proxy, because observation.org is slow to answer. If the proxy fails, the original loads instead.
 - **Search:** `ILIKE` with `%` and `_` escaped, so typed characters match literally. Prefix matches rank first, then the most-recorded species.
