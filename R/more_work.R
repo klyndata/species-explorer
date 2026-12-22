@@ -3,18 +3,18 @@
 portfolio_urls <- if (identical(Sys.getenv("PORTFOLIO_LOCAL"), "1")) {
   list(portfolio  = "http://127.0.0.1:7463/",
        revenue    = "http://127.0.0.1:7461/",
-       enrollment = "http://127.0.0.1:7462/",
        species    = "https://jakeklyn.shinyapps.io/species-explorer/",
+       trees      = "http://127.0.0.1:7466/",
        film       = "https://jakeklyn-film.softshoulder-site.workers.dev/")
 } else {
   list(portfolio  = "https://jakeklyn.com/",
        revenue    = "https://jakeklyn.shinyapps.io/revenue-forecast/",
-       enrollment = "https://jakeklyn.shinyapps.io/enrollment-report/",
        species    = "https://jakeklyn.shinyapps.io/species-explorer/",
+       trees      = "https://jakeklyn.shinyapps.io/portland-street-trees/",
        film       = "https://film.jakeklyn.com/")
 }
 
-portfolio_titles <- c(revenue = "Revenue forecast", enrollment = "Enrollment report", species = "Species Explorer")
+portfolio_titles <- c(species = "Species Explorer", trees = "Where Portland Needs Trees Most", revenue = "Revenue forecast")
 
 # A quiet line for an app's footer, linking the portfolio home and the other apps.
 more_work <- function(self) {
